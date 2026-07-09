@@ -1,0 +1,11 @@
+# Build artifacts
+build/
+build-*/
+*.o
+*.obj
+moc_*
+*.user
+
+# Vendored reference emulator (re-fetch with:
+#   git clone --depth 1 https://github.com/myildirimofficial/eSRO.git esro-src)
+esro-src/
