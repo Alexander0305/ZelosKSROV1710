@@ -21,11 +21,12 @@
 
 using System;
 using System.Collections.Generic;
+using System.Net.Sockets;
 
-namespace AgentD
+namespace Ather.AgentD
 {
     /// <summary>
-    /// Represents an area server connection
+    /// Represents an area server connection configuration and state.
     /// </summary>
     public class Area
     {
@@ -40,7 +41,7 @@ namespace AgentD
         public bool State { get; set; }
 
         /// <summary>
-        /// Active status
+        /// Active flag
         /// </summary>
         public bool Active { get; set; }
 
@@ -62,12 +63,12 @@ namespace AgentD
         /// <summary>
         /// Reconnection timer
         /// </summary>
-        public Timer? Timer { get; set; }
+        public System.Threading.Timer? Timer { get; set; }
 
         /// <summary>
         /// Area server connection
         /// </summary>
-        public IConnection? Connection { get; set; }
+        public TcpClient? Connection { get; set; }
 
         public Area()
         {
@@ -78,13 +79,5 @@ namespace AgentD
             Port = string.Empty;
             Zones = new HashSet<int>();
         }
-    }
-
-    /// <summary>
-    /// Interface for connection handling
-    /// </summary>
-    public interface IConnection
-    {
-        // Connection interface methods to be implemented
     }
 }

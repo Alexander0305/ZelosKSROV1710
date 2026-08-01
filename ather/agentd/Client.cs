@@ -21,11 +21,12 @@
 
 using System;
 using System.Collections.Generic;
+using System.Net.Sockets;
 
-namespace AgentD
+namespace Ather.AgentD
 {
     /// <summary>
-    /// Represents a client connection
+    /// Represents a client connection with indexing capabilities.
     /// </summary>
     public class Client
     {
@@ -45,9 +46,9 @@ namespace AgentD
         public uint AreaID { get; set; }
 
         /// <summary>
-        /// Connection reference
+        /// Connection object
         /// </summary>
-        public IConnection? Connection { get; set; }
+        public TcpClient? Connection { get; set; }
 
         public Client()
         {
@@ -58,72 +59,72 @@ namespace AgentD
     }
 
     /// <summary>
-    /// Multi-index container for clients with different lookup strategies
+    /// Client collection with multiple indexing strategies.
     /// </summary>
     public class ClientSet
     {
-        private readonly Dictionary<uint, Client> _byId = new();
-        private readonly Dictionary<uint, Client> _byAccount = new();
-        private readonly Dictionary<uint, List<Client>> _byArea = new();
+        private readonly Dictionary<uint, Client> _byConnID = new();
+        private readonly Dictionary<uint, Client> _byAccountID = new();
+        private readonly Dictionary<uint, List<Client>> _byAreaID = new();
 
         /// <summary>
-        /// Add a client to the set
+        /// Add a client to the collection.
         /// </summary>
         public void Add(Client client)
         {
-            _byId[client.ConnID] = client;
-            _byAccount[client.AccountID] = client;
-            
-            if (!_byArea.ContainsKey(client.AreaID))
-                _byArea[client.AreaID] = new List<Client>();
-            _byArea[client.AreaID].Add(client);
+            _byConnID[client.ConnID] = client;
+            _byAccountID[client.AccountID] = client;
+
+            if (!_byAreaID.ContainsKey(client.AreaID))
+            {
+                _byAreaID[client.AreaID] = new List<Client>();
+            }
+            _byAreaID[client.AreaID].Add(client);
         }
 
         /// <summary>
-        /// Remove a client by connection ID
+        /// Remove a client by connection ID.
         /// </summary>
-        public bool RemoveById(uint connID)
+        public bool RemoveByConnID(uint connID)
         {
-            if (_byId.TryGetValue(connID, out var client))
+            if (_byConnID.TryGetValue(connID, out var client))
             {
-                _byAccount.Remove(client.AccountID);
-                if (_byArea.ContainsKey(client.AreaID))
+                _byAccountID.Remove(client.AccountID);
+                if (_byAreaID.TryGetValue(client.AreaID, out var areaList))
                 {
-                    _byArea[client.AreaID].Remove(client);
-                    if (_byArea[client.AreaID].Count == 0)
-                        _byArea.Remove(client.AreaID);
+                    areaList.Remove(client);
+                    if (areaList.Count == 0)
+                    {
+                        _byAreaID.Remove(client.AreaID);
+                    }
                 }
-                return _byId.Remove(connID);
+                return _byConnID.Remove(connID);
             }
             return false;
         }
 
         /// <summary>
-        /// Get client by connection ID
+        /// Get client by connection ID.
         /// </summary>
-        public Client? GetById(uint connID)
+        public Client? GetByConnID(uint connID)
         {
-            _byId.TryGetValue(connID, out var client);
-            return client;
+            return _byConnID.TryGetValue(connID, out var client) ? client : null;
         }
 
         /// <summary>
-        /// Get client by account ID
+        /// Get client by account ID.
         /// </summary>
-        public Client? GetByAccount(uint accountID)
+        public Client? GetByAccountID(uint accountID)
         {
-            _byAccount.TryGetValue(accountID, out var client);
-            return client;
+            return _byAccountID.TryGetValue(accountID, out var client) ? client : null;
         }
 
         /// <summary>
-        /// Get all clients by area ID
+        /// Get all clients by area ID.
         /// </summary>
-        public List<Client> GetByArea(uint areaID)
+        public List<Client> GetByAreaID(uint areaID)
         {
-            return _byArea.TryGetValue(areaID, out var clients) 
-                ? new List<Client>(clients) 
-                : new List<Client>();
+            return _byAreaID.TryGetValue(areaID, out var list) ? list : new List<Client>();
         }
     }
 }

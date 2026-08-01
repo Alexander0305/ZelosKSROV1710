@@ -19,10 +19,13 @@
  *
  *********************************************************************************/
 
-namespace AgentD
+using System;
+using System.Net.Sockets;
+
+namespace Ather.AgentD
 {
     /// <summary>
-    /// Represents an authentication ticket
+    /// Represents a login ticket for authentication.
     /// </summary>
     public class Ticket
     {
@@ -47,9 +50,9 @@ namespace AgentD
         public string Host { get; set; }
 
         /// <summary>
-        /// Connection reference
+        /// Connection object
         /// </summary>
-        public IConnection? Connection { get; set; }
+        public TcpClient? Conn { get; set; }
 
         public Ticket()
         {
